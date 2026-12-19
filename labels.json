@@ -1,0 +1,30 @@
+{
+ "q80_social_media_frequency": {
+  "1": "I do not use social media",
+  "2": "A few times a month",
+  "3": "About once a week",
+  "4": "A few times a week",
+  "5": "About once a day",
+  "6": "Several times a day",
+  "7": "About once an hour",
+  "8": "More than once an hour"
+ },
+ "q85_school_night_sleep_hours": {
+  "1": "4 or less hours",
+  "2": "5 hours",
+  "3": "6 hours",
+  "4": "7 hours",
+  "5": "8 hours",
+  "6": "9 hours",
+  "7": "10 or more hours"
+ },
+ "q87_self_reported_grades": {
+  "1": "Mostly A's",
+  "2": "Mostly B's",
+  "3": "Mostly C's",
+  "4": "Mostly D's",
+  "5": "Mostly F's",
+  "6": "None of these grades",
+  "7": "Not sure"
+ }
+}

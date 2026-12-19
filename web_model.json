@@ -1,0 +1,74 @@
+{
+ "auc_test": 0.7299231751962363,
+ "threshold": 0.24,
+ "base_rate": 0.30614453995542823,
+ "n": 15705,
+ "intercept": -1.6069700908702536,
+ "numeric": [
+  "q1_age",
+  "q3_grade_level",
+  "q80_social_media_frequency",
+  "q85_school_night_sleep_hours",
+  "q87_self_reported_grades",
+  "q103_feel_close_to_people_at_school",
+  "q76_days_active_60_minutes",
+  "q75_breakfast_days",
+  "q74_soda_frequency",
+  "q69_fruit_frequency"
+ ],
+ "binary": [
+  "q24_bullied_at_school",
+  "q25_electronically_bullied"
+ ],
+ "median": {
+  "q1_age": 5.0,
+  "q3_grade_level": 2.0,
+  "q80_social_media_frequency": 6.0,
+  "q85_school_night_sleep_hours": 3.0,
+  "q87_self_reported_grades": 2.0,
+  "q103_feel_close_to_people_at_school": 2.0,
+  "q76_days_active_60_minutes": 5.0,
+  "q75_breakfast_days": 4.0,
+  "q74_soda_frequency": 2.0,
+  "q69_fruit_frequency": 3.0
+ },
+ "mean": {
+  "q1_age": 4.94046482012098,
+  "q3_grade_level": 2.411015600127348,
+  "q80_social_media_frequency": 6.050875517351162,
+  "q85_school_night_sleep_hours": 3.4260426615727475,
+  "q87_self_reported_grades": 2.1395097102833494,
+  "q103_feel_close_to_people_at_school": 2.4327284304361667,
+  "q76_days_active_60_minutes": 4.9780961477236545,
+  "q75_breakfast_days": 4.33046800382044,
+  "q74_soda_frequency": 2.3368354027379814,
+  "q69_fruit_frequency": 3.042152180834129
+ },
+ "std": {
+  "q1_age": 1.210976043536442,
+  "q3_grade_level": 1.0915753868092422,
+  "q80_social_media_frequency": 1.6824502132828547,
+  "q85_school_night_sleep_hours": 1.3387697397844613,
+  "q87_self_reported_grades": 1.3075112714465718,
+  "q103_feel_close_to_people_at_school": 0.9998464472898647,
+  "q76_days_active_60_minutes": 2.46664536264532,
+  "q75_breakfast_days": 2.2481224273956006,
+  "q74_soda_frequency": 1.3498490679838946,
+  "q69_fruit_frequency": 1.5643786771299903
+ },
+ "coef": {
+  "q1_age": -0.08397252270399014,
+  "q3_grade_level": 0.0882872335656097,
+  "q80_social_media_frequency": 0.12952131676746106,
+  "q85_school_night_sleep_hours": -0.3413041713258323,
+  "q87_self_reported_grades": 0.07085222300081992,
+  "q103_feel_close_to_people_at_school": 0.2502404882875947,
+  "q76_days_active_60_minutes": -0.03341899324267987,
+  "q75_breakfast_days": -0.13931919617717914,
+  "q74_soda_frequency": 0.08068627583290985,
+  "q69_fruit_frequency": -0.015643354267874648,
+  "q24_bullied_at_school": 0.5696066078022448,
+  "q25_electronically_bullied": 0.47187450907041495,
+  "female": 0.9187723085247417
+ }
+}

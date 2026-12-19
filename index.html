@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student wellbeing predictor</title>
+<meta name="claude:search" content="A machine-learning prediction tool built from the 2023 US Youth Risk Behavior Survey. The viewer answers questions about sleep, social media, school life and daily habits and sees the model's estimated chance of frequent poor mental health, with the factors that moved the estimate. Looks like a clean survey form beside a live result panel. Also called a health risk calculator or ML demo website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: survey form on the left, sticky live result panel on the right; result moves above the form on phones. */
+:root{
+  --bg:#edf2f5; --panel:#ffffff; --ink:#13232f; --muted:#546775; --line:#d3dde4;
+  --accent:#176b87; --accent-soft:#d9ecf3; --up:#b4462a; --down:#1d7a5f;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1a22; --panel:#162531; --ink:#e6eef3; --muted:#93a8b6; --line:#2a3d4b;
+  --accent:#5cbad6; --accent-soft:#1b3947; --up:#f0906f; --down:#5fcfa6; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e1a22; --panel:#162531; --ink:#e6eef3; --muted:#93a8b6; --line:#2a3d4b;
+  --accent:#5cbad6; --accent-soft:#1b3947; --up:#f0906f; --down:#5fcfa6; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.top{max-width:1080px;margin:0 auto;padding:36px 20px 8px}
+header.top .tag{font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+header.top h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:10px 0 10px;font-weight:700}
+header.top p{max-width:62ch;margin:0;color:var(--muted)}
+</style>
+<header class="top">
+  <div class="tag">YRBS 2023 · 15,705 students · logistic regression</div>
+  <h1>Student wellbeing predictor</h1>
+  <p>Answer the questions the way a high-school student would on the 2023 Youth Risk Behavior Survey. The model estimates how likely a student with those answers is to report poor mental health most of the time or always.</p>
+</header>
+
+<style>
+main{max-width:1080px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr)}#result{order:-1;position:static!important}}
+form{display:grid;gap:18px;min-width:0}
+fieldset{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:16px 18px 18px;margin:0;min-width:0}
+legend{font:600 13px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--accent);padding:0 8px;margin-left:-8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 16px}
+label{display:grid;gap:5px;font-size:14px;font-weight:500;min-width:0}
+label small{font-weight:400;color:var(--muted);font-size:12.5px}
+select{width:100%;font:400 15px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0}
+select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<main>
+<form id="f" onsubmit="return false" aria-label="Survey answers">
+  <fieldset><legend>About the student</legend><div class="grid">
+    <label>Sex<select id="sex"><option value="1">Female</option><option value="0">Male</option><option value="0.5">Prefer not to say</option></select></label>
+    <label>Age<select id="age"></select></label>
+    <label>Grade<select id="grade"></select></label>
+  </div></fieldset>
+  <fieldset><legend>Sleep and screens</legend><div class="grid">
+    <label>Sleep on an average school night<select id="sleep"></select></label>
+    <label>Social media use<select id="social"></select></label>
+  </div></fieldset>
+  <fieldset><legend>School life</legend><div class="grid">
+    <label>Grades in the past year<select id="grades"></select></label>
+    <label>“I feel close to people at my school”<select id="close"></select></label>
+    <label>Bullied on school property in the past year<select id="bully"><option value="0">No</option><option value="1">Yes</option></select></label>
+    <label>Bullied electronically in the past year<select id="cyber"><option value="0">No</option><option value="1">Yes</option></select></label>
+  </div></fieldset>
+  <fieldset><legend>Daily habits</legend><div class="grid">
+    <label>Days active 60+ minutes (past 7 days)<select id="active"></select></label>
+    <label>Days eating breakfast (past 7 days)<select id="breakfast"></select></label>
+    <label>Soda (past 7 days)<select id="soda"></select></label>
+    <label>Fruit (past 7 days)<select id="fruit"></select></label>
+  </div></fieldset>
+</form>
+
+<style>
+#result{position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+#result h2{font:600 13px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.big{font:700 64px/1 var(--display);margin:14px 0 2px;font-variant-numeric:tabular-nums}
+.big span{font-size:30px;color:var(--muted)}
+.band{display:inline-block;font-weight:600;font-size:14px;padding:4px 11px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-bottom:12px}
+.band.hi{background:color-mix(in srgb,var(--up) 18%,transparent);color:var(--up)}
+.band.lo{background:color-mix(in srgb,var(--down) 18%,transparent);color:var(--down)}
+.track{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--accent-soft),color-mix(in srgb,var(--up) 45%,var(--accent-soft)));margin:22px 0 6px}
+.track .mark{position:absolute;top:-5px;width:4px;height:22px;border-radius:2px;background:var(--ink);transform:translateX(-2px);transition:left .25s}
+.track .avg{position:absolute;top:-4px;height:20px;border-left:2px dashed var(--muted)}
+.scale{display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--muted)}
+.avgnote{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+h3{font-size:16px;margin:22px 0 8px}
+.drivers{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.drivers li{display:grid;grid-template-columns:minmax(0,1fr) 92px 52px;gap:8px;align-items:center;font-size:13.5px}
+.drivers .bar{position:relative;height:10px;background:var(--bg);border-radius:5px}
+.drivers .bar i{position:absolute;top:0;height:100%;border-radius:5px}
+.drivers .bar b{position:absolute;left:50%;top:-2px;height:14px;border-left:1px solid var(--muted)}
+.drivers .v{font:500 12.5px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:12.5px;color:var(--muted);margin:16px 0 0;border-top:1px solid var(--line);padding-top:12px}
+</style>
+<aside id="result" aria-live="polite">
+  <h2>Model estimate</h2>
+  <div class="big" id="pct">--</div>
+  <div id="band" class="band">--</div>
+  <div class="track" aria-hidden="true"><div class="avg" id="avg"></div><div class="mark" id="mark"></div></div>
+  <div class="scale"><span>0%</span><span>50%</span><span>100%</span></div>
+  <p class="avgnote" id="avgnote"></p>
+  <h3>What moved the estimate</h3>
+  <ul class="drivers" id="drivers"></ul>
+  <p class="note">A statistical pattern from a 2023 survey, not a diagnosis. If you or someone you know is struggling, talk to a trusted adult or counsellor. In the US call or text 988; in India call Tele-MANAS on 14416.</p>
+</aside>
+</main>
+
+<style>
+.about{max-width:1080px;margin:0 auto;padding:0 20px 48px}
+.about details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.about summary{cursor:pointer;font:600 16px var(--display)}
+.about p{color:var(--muted);max-width:70ch}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+</style>
+<section class="about">
+  <details>
+    <summary>How this model was built</summary>
+    <p>Rows come from the 2023 Youth Risk Behavior Survey. Students who did not answer the mental-health question were removed, leaving <span id="n"></span> students, of whom <span id="br"></span> reported poor mental health most of the time or always. Three models were trained on 80% of the data and scored on the unseen 20%. This page runs the logistic regression, which is nearly as accurate as the others and shows exactly how each answer changes the result.</p>
+    <div class="tw"><table><thead><tr><th>Model</th><th>Test AUC</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody id="mt"></tbody></table></div>
+    <p>AUC of 0.5 is a coin flip and 1.0 is perfect. About 0.74 means the survey answers carry a real but limited signal: many students with identical answers still differ. Survey data shows association, not cause.</p>
+  </details>
+</section>
+
+<script>
+const M = {"auc_test": 0.7299231751962363, "threshold": 0.24, "base_rate": 0.30614453995542823, "n": 15705, "intercept": -1.6069700908702536, "numeric": ["q1_age", "q3_grade_level", "q80_social_media_frequency", "q85_school_night_sleep_hours", "q87_self_reported_grades", "q103_feel_close_to_people_at_school", "q76_days_active_60_minutes", "q75_breakfast_days", "q74_soda_frequency", "q69_fruit_frequency"], "binary": ["q24_bullied_at_school", "q25_electronically_bullied"], "median": {"q1_age": 5.0, "q3_grade_level": 2.0, "q80_social_media_frequency": 6.0, "q85_school_night_sleep_hours": 3.0, "q87_self_reported_grades": 2.0, "q103_feel_close_to_people_at_school": 2.0, "q76_days_active_60_minutes": 5.0, "q75_breakfast_days": 4.0, "q74_soda_frequency": 2.0, "q69_fruit_frequency": 3.0}, "mean": {"q1_age": 4.94046482012098, "q3_grade_level": 2.411015600127348, "q80_social_media_frequency": 6.050875517351162, "q85_school_night_sleep_hours": 3.4260426615727475, "q87_self_reported_grades": 2.1395097102833494, "q103_feel_close_to_people_at_school": 2.4327284304361667, "q76_days_active_60_minutes": 4.9780961477236545, "q75_breakfast_days": 4.33046800382044, "q74_soda_frequency": 2.3368354027379814, "q69_fruit_frequency": 3.042152180834129}, "std": {"q1_age": 1.210976043536442, "q3_grade_level": 1.0915753868092422, "q80_social_media_frequency": 1.6824502132828547, "q85_school_night_sleep_hours": 1.3387697397844613, "q87_self_reported_grades": 1.3075112714465718, "q103_feel_close_to_people_at_school": 0.9998464472898647, "q76_days_active_60_minutes": 2.46664536264532, "q75_breakfast_days": 2.2481224273956006, "q74_soda_frequency": 1.3498490679838946, "q69_fruit_frequency": 1.5643786771299903}, "coef": {"q1_age": -0.08397252270399014, "q3_grade_level": 0.0882872335656097, "q80_social_media_frequency": 0.12952131676746106, "q85_school_night_sleep_hours": -0.3413041713258323, "q87_self_reported_grades": 0.07085222300081992, "q103_feel_close_to_people_at_school": 0.2502404882875947, "q76_days_active_60_minutes": -0.03341899324267987, "q75_breakfast_days": -0.13931919617717914, "q74_soda_frequency": 0.08068627583290985, "q69_fruit_frequency": -0.015643354267874648, "q24_bullied_at_school": 0.5696066078022448, "q25_electronically_bullied": 0.47187450907041495, "female": 0.9187723085247417}};
+const METRICS = {"n_labeled": 15705, "positive_rate": 0.30614453995542823, "test_positive_rate": 0.3062718879337791, "best_model": "Gradient Boosting", "models": {"Logistic Regression": {"cv_roc_auc": 0.7396603216732477, "test": {"roc_auc": 0.7348678416828944, "roc_auc_survey_weighted": 0.7414790359346456, "pr_auc": 0.556187111710367, "brier": 0.18032569541102553, "threshold": 0.265, "precision": 0.45022479126525367, "recall": 0.7286902286902287, "f1": 0.556570067487098, "specificity": 0.6071592473611749, "confusion": {"tn": 1323, "fp": 856, "fn": 261, "tp": 701}}}, "Random Forest": {"cv_roc_auc": 0.7390747465181929, "test": {"roc_auc": 0.7382263030496165, "roc_auc_survey_weighted": 0.7458709881872473, "pr_auc": 0.5594623791547451, "brier": 0.18044975149042802, "threshold": 0.31, "precision": 0.48304446119065564, "recall": 0.6663201663201663, "f1": 0.5600698995194408, "specificity": 0.6851766865534649, "confusion": {"tn": 1493, "fp": 686, "fn": 321, "tp": 641}}}, "Gradient Boosting": {"cv_roc_auc": 0.7420041284330887, "test": {"roc_auc": 0.7433524886484961, "roc_auc_survey_weighted": 0.7580207250596407, "pr_auc": 0.556806394408455, "brier": 0.17887029140950184, "threshold": 0.3, "precision": 0.47943156320119673, "recall": 0.6663201663201663, "f1": 0.5576337538060027, "specificity": 0.6805874254245067, "confusion": {"tn": 1483, "fp": 696, "fn": 321, "tp": 641}}}}};
+const $ = id => document.getElementById(id);
+const opts = (id, arr, def) => { $(id).innerHTML = arr.map(([v,t]) => `<option value="${v}"${v===def?" selected":""}>${t}</option>`).join(""); };
+opts("age", [[1,"12 or younger"],[2,"13"],[3,"14"],[4,"15"],[5,"16"],[6,"17"],[7,"18 or older"]], 5);
+opts("grade", [[1,"9th"],[2,"10th"],[3,"11th"],[4,"12th"]], 2);
+opts("sleep", [[1,"4 hours or less"],[2,"5 hours"],[3,"6 hours"],[4,"7 hours"],[5,"8 hours"],[6,"9 hours"],[7,"10 hours or more"]], 4);
+opts("social", [[1,"I do not use social media"],[2,"A few times a month"],[3,"About once a week"],[4,"A few times a week"],[5,"About once a day"],[6,"Several times a day"],[7,"About once an hour"],[8,"More than once an hour"]], 6);
+opts("grades", [[1,"Mostly A's"],[2,"Mostly B's"],[3,"Mostly C's"],[4,"Mostly D's"],[5,"Mostly F's"]], 2);
+opts("close", [[1,"Strongly agree"],[2,"Agree"],[3,"Not sure"],[4,"Disagree"],[5,"Strongly disagree"]], 2);
+opts("active", [1,2,3,4,5,6,7,8].map(v => [v, (v-1)+" day"+(v===2?"":"s")]), 5);
+opts("breakfast", [1,2,3,4,5,6,7,8].map(v => [v, (v-1)+" day"+(v===2?"":"s")]), 4);
+const freq = [[1,"None"],[2,"1 to 3 times"],[3,"4 to 6 times"],[4,"1 time a day"],[5,"2 times a day"],[6,"3 times a day"],[7,"4+ times a day"]];
+opts("soda", freq, 2); opts("fruit", freq, 3);
+
+const NUMMAP = { q1_age:"age", q3_grade_level:"grade", q80_social_media_frequency:"social",
+  q85_school_night_sleep_hours:"sleep", q87_self_reported_grades:"grades",
+  q103_feel_close_to_people_at_school:"close", q76_days_active_60_minutes:"active",
+  q75_breakfast_days:"breakfast", q74_soda_frequency:"soda", q69_fruit_frequency:"fruit" };
+const BINMAP = { q24_bullied_at_school:"bully", q25_electronically_bullied:"cyber" };
+const NAMES = { sleep:"Sleep", close:"Closeness at school", bully:"Bullied at school", cyber:"Bullied online",
+  social:"Social media", breakfast:"Breakfast", soda:"Soda", grades:"Grades", active:"Physical activity", fruit:"Fruit" };
+
+function logit(vals, override) {
+  let z = M.intercept;
+  for (const [q, id] of Object.entries(NUMMAP)) {
+    const x = (override && override[id] !== undefined) ? override[id] : vals[id];
+    z += M.coef[q] * (x - M.mean[q]) / M.std[q];
+  }
+  for (const [q, id] of Object.entries(BINMAP)) {
+    const x = (override && override[id] !== undefined) ? override[id] : vals[id];
+    z += M.coef[q] * x;
+  }
+  z += M.coef.female * vals.sex;
+  return z;
+}
+const sig = z => 1 / (1 + Math.exp(-z));
+// Reference answers: the survey median for each habit, and "no" for bullying.
+const REF = { sleep:M.median.q85_school_night_sleep_hours, close:M.median.q103_feel_close_to_people_at_school,
+  social:M.median.q80_social_media_frequency, breakfast:M.median.q75_breakfast_days, soda:M.median.q74_soda_frequency,
+  grades:M.median.q87_self_reported_grades, active:M.median.q76_days_active_60_minutes,
+  fruit:M.median.q69_fruit_frequency, bully:0, cyber:0 };
+
+function read() {
+  const v = {}; document.querySelectorAll("select").forEach(s => v[s.id] = parseFloat(s.value)); return v;
+}
+function render() {
+  const v = read(), p = sig(logit(v)), pct = Math.round(p * 100);
+  $("pct").innerHTML = pct + "<span>%</span>";
+  const band = $("band");
+  let label = "About average", cls = "band";
+  if (p < 0.22) { label = "Lower than average"; cls = "band lo"; }
+  else if (p >= 0.55) { label = "Much higher than average"; cls = "band hi"; }
+  else if (p >= 0.38) { label = "Higher than average"; cls = "band hi"; }
+  band.textContent = label; band.className = cls;
+  $("mark").style.left = (p * 100) + "%";
+  $("avg").style.left = (M.base_rate * 100) + "%";
+  $("avgnote").textContent = "Dashed line: " + Math.round(M.base_rate * 100) + "% of surveyed students reported poor mental health most of the time or always.";
+  const rows = Object.keys(REF).map(id => ({ id, d: (p - sig(logit(v, { [id]: REF[id] }))) * 100 }))
+    .filter(r => Math.abs(r.d) >= 0.5).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 6);
+  const max = Math.max(8, ...rows.map(r => Math.abs(r.d)));
+  $("drivers").innerHTML = rows.length ? rows.map(r => {
+    const w = Math.min(50, Math.abs(r.d) / max * 50), up = r.d > 0;
+    return `<li><span>${NAMES[r.id]}</span><span class="bar"><b></b><i style="${up ? "left:50%" : "right:50%"};width:${w}%;background:${up ? "var(--up)" : "var(--down)"}"></i></span><span class="v">${up ? "+" : "−"}${Math.abs(r.d).toFixed(1)}</span></li>`;
+  }).join("") : "<li><span>Every answer matches the survey's typical student.</span></li>";
+}
+document.querySelectorAll("select").forEach(s => s.addEventListener("change", render));
+$("n").textContent = M.n.toLocaleString("en-US"); $("br").textContent = Math.round(M.base_rate * 100) + "%";
+$("mt").innerHTML = Object.entries(METRICS.models).map(([name, r]) =>
+  `<tr><td>${name}${name === "Gradient Boosting" ? " (best)" : ""}</td><td>${r.test.roc_auc.toFixed(3)}</td><td>${r.test.precision.toFixed(2)}</td><td>${r.test.recall.toFixed(2)}</td><td>${r.test.f1.toFixed(2)}</td></tr>`).join("")
+  + `<tr><td>Logistic Regression, shown here (10 + 3 inputs)</td><td>${M.auc_test.toFixed(3)}</td><td>–</td><td>–</td><td>–</td></tr>`;
+render();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+feature,importance,std,description
+q2_sex,0.06040388360259875,0.0051112149917009585,"Sex (1=female, 2=male)"
+q85_school_night_sleep_hours,0.03523495076959981,0.003955756659250804,School-night sleep (1=<=4h ... 7=10+h)
+q103_feel_close_to_people_at_school,0.02380115491634549,0.002812484722552754,Feels close to people at school (1=agree ... 5=disagree)
+q24_bullied_at_school,0.013730239223584916,0.0028400949865207948,"Bullied at school (1=yes, 2=no)"
+q80_social_media_frequency,0.01114244296896903,0.00208274781782547,Social media use (1=never ... 8=more than once an hour)
+q25_electronically_bullied,0.009010376564300527,0.0018498604954674332,"Electronically bullied (1=yes, 2=no)"
+race_ethnicity,0.00845858390603699,0.0019419551713587772,Race/ethnicity code
+q75_breakfast_days,0.00418851972316876,0.0020272983625436547,Breakfast days
+q87_self_reported_grades,0.0026636001624530097,0.0009941463377282562,Grades (1=mostly A ... 7=not sure)
+q86_usual_sleeping_place,0.002393603403240996,0.0008231450611484241,Usual sleeping place code
+q96_plain_water_frequency,0.0023401733360431274,0.0008895851057786396,Plain water frequency
+q76_days_active_60_minutes,0.0017499937187868944,0.0007940927948567642,Days active 60+ min
+q74_soda_frequency,0.0016025839798213593,0.0006458741840088153,Soda frequency
+q70_green_salad_frequency,0.0014096632729034238,0.0009173291721027309,Green salad frequency
+q77_pe_class_days,0.001377684741613261,0.0007181900440389841,PE class days
+q3_grade_level,0.0013552472937513234,0.00036853718150849037,Grade level (1=9th ... 4=12th)
+q97_muscle_strengthening_days,0.0008319983767438292,0.0005781674916349915,Muscle-strengthening days
+q69_fruit_frequency,0.0006649181041105197,0.0006621717645626299,Fruit frequency
+q78_sports_teams,0.0006338618775517668,0.0011893716133498855,Sports teams
+q4_hispanic_or_latino,0.0,0.0,"Hispanic/Latino (1=yes, 2=no)"
+q1_age,-0.0009168663138372724,0.0009894598147987066,Age bracket (1=<=11 ... 7=18+)
